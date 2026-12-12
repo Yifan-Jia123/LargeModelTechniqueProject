@@ -1,0 +1,260 @@
+\documentclass{article}
+
+\usepackage[preprint]{Styles/neurips_2025}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+
+\title{Constraint-Aware Self-Repair for LLM-Based Travel Planning}
+\author{Jia Yifan\thanks{Student ID: 241840186}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Large language models can produce fluent travel itineraries, but they often fail when plans must satisfy multiple interacting constraints such as budget, route consistency, transportation preference, accommodation rules, and restaurant or attraction validity.
+This project studies the TravelPlanner benchmark and implements a simple but effective two-stage framework for LLM-based travel planning.
+The first stage directly prompts an LLM to generate a complete itinerary.
+The second stage uses the official constraint evaluators to identify violations and feeds these errors back to the same model for one round of self-repair.
+We evaluate \texttt{deepseek-v4-flash} on the 180-example TravelPlanner validation split.
+Compared with direct generation, self-repair improves Commonsense Constraint Macro Pass Rate from 22.22\% to 41.11\%, Hard Constraint Macro Pass Rate from 36.67\% to 42.22\%, and Final Pass Rate from 6.67\% to 15.56\%, while preserving a 100\% delivery rate.
+These results suggest that verifier-guided repair is a practical way to improve constraint satisfaction in realistic planning tasks.
+\end{abstract}
+
+\section{Introduction}
+Travel planning is a natural use case for large language models (LLMs) because users can describe their needs in natural language and expect a complete itinerary in return.
+Yet travel planning is not just text generation.
+A valid itinerary must satisfy many structured constraints at the same time: the trip should start from the origin city and return to it, the visiting cities should match the destination state, selected restaurants and attractions should exist in the provided database, the total cost should stay within budget, and local preferences such as room type, house rules, cuisine, and transportation restrictions should be respected.
+
+This makes travel planning a useful benchmark for studying whether LLMs can reason reliably under real-world constraints.
+Naively prompting an LLM often produces fluent but invalid plans.
+For example, the model may choose an accommodation that violates a minimum-night rule, repeat the same restaurant, select an attraction outside the current city, or exceed the budget.
+These failures are hard to notice from fluency alone, which is why automatic verification is important.
+
+In this course project, we choose Direction 3, LLM-based travel planning, and build a complete experimental pipeline on TravelPlanner.
+Our goal is not to chase a complicated agent architecture.
+Instead, we aim for a clean, reproducible baseline and a simple improvement method that can be implemented, evaluated, and explained clearly.
+We compare direct generation with a constraint-aware self-repair method.
+The key idea is to make constraint violations explicit.
+After the model generates an initial itinerary, we run automatic commonsense and hard-constraint checks.
+The resulting error messages are inserted into a repair prompt, and the model is asked to revise the plan with minimal changes.
+
+Our main contributions are:
+\begin{itemize}[leftmargin=*]
+    \item We run a complete LLM-based travel planning pipeline on the TravelPlanner validation split.
+    \item We implement a one-round constraint-aware self-repair framework using automatic evaluator feedback.
+    \item We report real validation results showing that self-repair improves the final all-constraint pass rate by 8.89 percentage points.
+    \item We analyze remaining failure cases and discuss why travel planning remains challenging for current LLMs.
+\end{itemize}
+
+\section{Related Work}
+\paragraph{LLM agents for planning.}
+LLM agents have been widely studied for tasks that require both reasoning and acting.
+ReAct combines reasoning traces with actions and shows that language models can interact with external environments more effectively when reasoning and tool use are interleaved \cite{react}.
+For travel planning, such agentic methods are attractive because a planner may need to query transportation, cost, restaurant, or attraction databases.
+In this project, we use a simpler pipeline without interactive tool calls, because the course requirement is to run at least one algorithm on one benchmark and produce reproducible results.
+
+\paragraph{Trustworthy travel planning.}
+TravelPlanner was proposed to evaluate constraint satisfaction in real-world travel planning \cite{travelplanner}.
+The benchmark provides user queries, reference information, and official evaluation scripts for commonsense and hard constraints.
+It is a good fit for this project because the scoring rules are transparent and the effect of a repair strategy can be measured directly.
+
+\paragraph{Self-revision and verifier feedback.}
+Many LLM errors can be reduced by adding a feedback stage.
+Instead of trusting the first answer, a system can inspect the output, identify problems, and ask the model to revise.
+Our method follows this general idea, but the feedback is grounded in TravelPlanner's automatic constraint checkers rather than free-form human comments.
+This makes the repair process reproducible and directly tied to the evaluation metrics.
+
+\section{Task and Dataset}
+\subsection{TravelPlanner}
+We use the TravelPlanner benchmark.
+Each example contains a natural-language user query, destination and date information, the number of travelers, budget, local constraints, and reference information from a sandbox database.
+The model must produce a day-by-day itinerary.
+Each day should include:
+\begin{itemize}[leftmargin=*]
+    \item current city;
+    \item transportation;
+    \item breakfast, lunch, and dinner;
+    \item attractions;
+    \item accommodation.
+\end{itemize}
+
+We evaluate on the validation split, which contains 180 examples.
+The split covers easy, medium, and hard queries with different trip lengths.
+Harder examples contain more local constraints, such as no-flight transportation, cuisine preferences, room-type requirements, or house-rule requirements.
+
+\subsection{Evaluation Metrics}
+The official evaluation reports six main scores.
+Delivery Rate measures whether the system outputs a parseable plan.
+Commonsense Constraint Micro Pass Rate counts individual commonsense constraints, while Commonsense Constraint Macro Pass Rate counts whether all commonsense constraints pass for an example.
+Hard Constraint Micro and Macro Pass Rates are computed similarly for hard constraints.
+Final Pass Rate is the strictest metric: a plan passes only if it satisfies both commonsense and hard constraints.
+
+In practice, Final Pass Rate is difficult because one failed constraint is enough to invalidate an otherwise plausible itinerary.
+Therefore, we report all official metrics instead of only the final score.
+
+\section{Method}
+\subsection{Direct Generation Baseline}
+The direct baseline prompts \texttt{deepseek-v4-flash} to generate a complete travel plan from the user query and reference information.
+The generated natural-language itinerary is then converted into the official JSON structure and evaluated by the TravelPlanner scripts.
+This baseline is simple and reflects the most direct use of an LLM as a travel planning assistant.
+
+\subsection{Constraint-Aware Self-Repair}
+The proposed method adds one repair stage after direct generation.
+The full procedure is:
+\begin{enumerate}[leftmargin=*]
+    \item Generate an initial plan with the direct baseline.
+    \item Parse the plan into the official JSON format.
+    \item Run commonsense and hard-constraint evaluators.
+    \item Collect failed constraints and their error messages.
+    \item Ask the same LLM to revise the original plan using the feedback.
+    \item Parse the repaired plan and run the same official evaluation.
+\end{enumerate}
+
+The repair prompt instructs the model to preserve the required day-by-day format, use only valid entities from the reference information, and fix the listed violations with minimal edits.
+We use only one repair round to keep the method cheap and easy to reproduce.
+
+\subsection{Implementation Details}
+Our implementation follows the repository's existing pipeline style.
+The direct baseline produces a natural-language itinerary, and a post-processing stage converts it into the JSON structure expected by the official evaluator.
+The self-repair module reuses the same constraint functions to generate feedback, so the repair stage is aligned with the final benchmark metrics.
+
+We use \texttt{deepseek-v4-flash} through the DeepSeek API.
+The model is run in a low-randomness setting to reduce variance.
+Because this is a course project rather than a large-scale benchmark paper, we intentionally keep the experimental design small and interpretable.
+
+\subsection{Why Self-Repair Should Help}
+Direct generation asks the model to solve all subtasks at once: route planning, entity selection, budget control, and output formatting.
+This is difficult because the model may overlook one constraint while focusing on another.
+Self-repair decomposes the task into generation and correction.
+The evaluator feedback makes errors explicit, so the model no longer needs to infer what went wrong from the original query alone.
+This is especially useful for hidden failures such as minimum-night violations or invalid sandbox entities.
+
+\section{Experimental Setup}
+\paragraph{Data split.}
+All experiments are conducted on the TravelPlanner validation split with 180 examples.
+We do not tune on the test set.
+
+\paragraph{Output pipeline.}
+Both methods produce natural-language plans, which are converted into the official JSON format before evaluation.
+We use the same post-processing and evaluation pipeline for Direct and Self-Repair, so the comparison is fair.
+
+\paragraph{Reproducibility.}
+The codebase includes scripts for direct generation, self-repair, format conversion, and evaluation.
+The final submission files are generated automatically from the parsed plans.
+
+\section{Results}
+\begin{table}[h]
+\centering
+\caption{Official validation results on 180 TravelPlanner examples. Scores are percentages.}
+\label{tab:main-results}
+\begin{tabular}{lccc}
+\toprule
+Metric & Direct & Self-Repair & Improvement \\
+\midrule
+Delivery Rate & 100.00 & 100.00 & +0.00 \\
+Commonsense Micro Pass Rate & 83.75 & 88.75 & +5.00 \\
+Commonsense Macro Pass Rate & 22.22 & 41.11 & +18.89 \\
+Hard Constraint Micro Pass Rate & 54.76 & 66.67 & +11.90 \\
+Hard Constraint Macro Pass Rate & 36.67 & 42.22 & +5.56 \\
+Final Pass Rate & 6.67 & 15.56 & +8.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:main-results} shows that self-repair improves every constraint-related metric while maintaining the same delivery rate.
+The largest absolute improvement is on Commonsense Macro Pass Rate, which increases by 18.89 percentage points.
+This means that more examples satisfy all commonsense checks after repair, not only isolated fields.
+Final Pass Rate increases from 6.67\% to 15.56\%, more than doubling the number of fully valid plans.
+
+\section{Analysis}
+\subsection{Commonsense Constraints}
+The strongest improvement comes from commonsense constraints.
+Self-repair often fixes missing or inconsistent information, invalid sandbox entities, and accommodation-related commonsense errors.
+Because the feedback explicitly names the failed condition, the model can make targeted edits instead of regenerating an entirely new plan.
+
+\subsection{Hard Constraints}
+Hard constraints also improve, but the gain is smaller than the commonsense gain.
+This is expected because hard constraints such as budget, room rules, and cuisine coverage often require coordinated changes across multiple days.
+For example, reducing total cost may require changing transportation, meals, and accommodation together.
+A single repair prompt can help, but it does not guarantee global optimization.
+
+\subsection{Qualitative Example}
+A typical failure pattern in the direct baseline is that the plan looks coherent at the sentence level but violates one hidden requirement.
+For instance, the model may choose an accommodation in the right city yet violate the minimum-night rule, or it may satisfy meal preferences but exceed the budget after all days are summed together.
+After self-repair, the model often keeps the overall route structure but swaps out the problematic entity or revises one day to satisfy the violated constraint.
+This suggests that the model is capable of local correction once the failure is made explicit.
+
+\subsection{Final Pass Rate}
+Final Pass Rate remains relatively low even after repair.
+This metric is strict: one budget violation, invalid accommodation, repeated restaurant, or city-route error can cause failure.
+The improvement from 6.67\% to 15.56\% still shows that verifier-guided repair is useful, but it also demonstrates that realistic travel planning requires stronger constraint handling than plain prompting.
+
+\section{Error Analysis}
+We observe several common failure types.
+
+\paragraph{Budget violations.}
+The model sometimes chooses valid restaurants, flights, and accommodations whose total cost exceeds the budget.
+Budget control is difficult because the model must estimate accumulated cost across all days and travelers.
+The repair step can reduce some budget errors, but it does not explicitly search for the cheapest valid combination.
+
+\paragraph{Accommodation constraints.}
+Minimum-night rules and room rules remain challenging.
+A plan may use a valid accommodation in the correct city, but still violate the minimum number of nights or a house-rule preference such as pet-friendly accommodation.
+These constraints are easy to miss during natural-language generation.
+
+\paragraph{Transportation consistency.}
+Some plans contain locally reasonable transportation but fail global consistency.
+For instance, the trip may include conflicting transportation modes or an incorrect closed route.
+This suggests that route planning should be treated as a structured subproblem rather than only a text-generation problem.
+
+\paragraph{Parsing sensitivity.}
+The official evaluation requires structured JSON fields.
+Although the LLM output is readable, small formatting deviations may make parsing harder.
+We use a format-conversion stage to reduce this problem, but robust structured generation remains important.
+
+\section{Limitations}
+This project has several limitations.
+First, we only evaluate one LLM and one dataset split.
+Second, the repair process uses only one round, so some unresolved violations are left unfixed.
+Third, the repair stage still relies on the LLM to choose corrected entities, rather than using a deterministic search algorithm over the database.
+Finally, the method improves pass rates but does not guarantee optimal travel quality from a human preference perspective.
+
+\section{Future Work}
+Future improvements could include multi-round repair, explicit budget calculators, constrained decoding, or database search for valid restaurants, accommodations, and transportation.
+Another direction is to combine LLM planning with symbolic solvers or tool-using agents, where the LLM proposes high-level structure and external modules verify or select valid concrete options.
+Such methods may further improve Final Pass Rate on hard examples.
+
+\section{Conclusion}
+We implemented and evaluated a simple constraint-aware self-repair framework for LLM-based travel planning.
+On TravelPlanner validation data, self-repair improves all constraint-related metrics compared with direct generation and more than doubles the Final Pass Rate.
+The experiment shows that automatic evaluator feedback is a practical way to improve LLM planning reliability.
+At the same time, the remaining errors indicate that travel planning is still a difficult benchmark requiring stronger integration between language models, constraint checking, and structured search.
+
+\begin{thebibliography}{9}
+\bibitem{travelplanner}
+Xie, J., Zhang, K., Chen, J., Zhu, T., Lou, R., Tian, Y., Xiao, Y., and Su, Y.
+\newblock TravelPlanner: A Benchmark for Real-World Planning with Language Agents.
+\newblock Proceedings of the 41st International Conference on Machine Learning, PMLR 235:54590--54613, 2024.
+\newblock \url{https://proceedings.mlr.press/v235/xie24j.html}
+
+\bibitem{react}
+Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., and Cao, Y.
+\newblock ReAct: Synergizing Reasoning and Acting in Language Models.
+\newblock \url{https://arxiv.org/abs/2210.03629}
+
+\bibitem{deepseek}
+DeepSeek API Documentation.
+\newblock \url{https://api-docs.deepseek.com/}
+\end{thebibliography}
+
+\end{document}
