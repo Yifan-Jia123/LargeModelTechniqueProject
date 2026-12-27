@@ -7,56 +7,11 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
+from lodging import inspect_plan, label, violations
+from route_search import replan
+
 ROOT = Path(__file__).resolve().parent
 FIELDS = "current_city transportation breakfast attraction lunch dinner accommodation".split()
-
-
-def violations(q, hotel, nights):
-    if not hotel:
-        return ["missing_or_wrong_city"]
-    issues = []
-    prefs = q["local_constraint"]
-    room = prefs["room type"]
-    actual = hotel["room type"].lower()
-    if hotel["maximum occupancy"] < q["people_number"]:
-        issues.append("capacity")
-    if hotel["minimum nights"] > nights:
-        issues.append("minimum_nights")
-    if room == "not shared room":
-        if actual == "shared room":
-            issues.append("room_type")
-    elif room and actual != {"entire room": "entire home/apt"}.get(room, room):
-        issues.append("room_type")
-    rule = prefs["house rule"]
-    if rule and "no " + rule in str(hotel["house_rules"]).lower():
-        issues.append("house_rule")
-    return issues
-
-
-def label(h):
-    return h["NAME"].strip() + ", " + h["city"]
-
-
-def inspect_plan(q, plan, refs):
-    stays = []
-    if len(plan) != q["days"]:
-        return []
-    for i, day in enumerate(plan[:-1]):
-        city = re.split(r" to ", day["current_city"])[-1].split(" (")[0].strip()
-        name = day["accommodation"]
-        if stays and (city, name) == (stays[-1]["city"], stays[-1]["original"]):
-            stays[-1]["end"] += 1
-        else:
-            stays.append(dict(start=i+1, end=i+1, city=city, original=name))
-    for s in stays:
-        nights = s["end"] - s["start"] + 1
-        pool = sorted((h for h in refs.get("Accommodations in " + s["city"], [])
-                       if h["city"] == s["city"]), key=lambda h: (h["price"], label(h)))
-        old = next((h for h in pool if label(h) == s["original"]), None)
-        s["issues"] = violations(q, old, nights)
-        s["pool"] = pool
-        s["top"] = [h for h in pool if not violations(q, h, nights)][:3]
-    return stays
 
 
 def choose(model, q, plan, tasks):
@@ -148,13 +103,17 @@ def add_return(q, plan, refs):
     return revised
 
 
-def evaluator(rows):
+def evaluator(rows, routes=False):
     # Legacy modules change cwd on import. Limit flight lookups to immutable input IDs.
     cwd = os.getcwd()
     try:
         from evaluation import commonsense_constraint as common
         ids = {d["transportation"].split("Flight Number: ")[-1].split(",")[0]
                for _, q, plan, refs in rows for d in plan + add_return(q, plan, refs)}
+        if routes:
+            ids.update(f["Flight Number"] for _, _, _, refs in rows
+                       for key, flights in refs.items() if key.startswith("Flight ") and isinstance(flights, list)
+                       for f in flights)
         db = common.flight.data
         common.flight.data = db[db["Flight Number"].isin(ids)].copy()
         del db
@@ -195,15 +154,21 @@ def samples(number):
         yield i, q, plan, refs
 
 
-def experiment(row, check=None, model=None, previous=None):
+def experiment(row, check=None, model=None, previous=None, routes=False):
     i, q, plan, refs = row
     stays = inspect_plan(q, plan, refs)
     record = dict(id=i, request=q, model=model, methods={})
-    for method in "ABCD":
+    for method in ("ABCDE" if routes else "ABCD"):
         if method in ("B","C") and previous and not previous[method]["checks"]["lodging"][1]:
             revised, calls, error = previous[method]["plan"], previous[method]["calls"], None
         elif method == "D":
             revised = add_return(q, revised, refs)  # reuse C, including its model decision
+        elif method == "E":
+            revised, record["route_search"] = replan(q, refs, record["methods"]["D"])
+            if record["route_search"]["status"] != "replanned":
+                record["methods"]["E"] = record["methods"]["D"]
+                continue
+            calls, error = 0, None
         else:
             revised, calls, error = repair(q, plan, stays, method, model)
         status = inspect_plan(q, revised, refs)
@@ -220,7 +185,7 @@ def experiment(row, check=None, model=None, previous=None):
 
 def summarize(records):
     totals = {}
-    for m in "ABCD":
+    for m in ("ABCDE" if records and "E" in records[0]["methods"] else "ABCD"):
         counts = Counter()
         for r in records:
             a, x = r["methods"]["A"], r["methods"][m]
@@ -232,6 +197,15 @@ def summarize(records):
             counts["errors"] += int(bool(x["checks"]["lodging"][1]))
             counts["regressions"] += sum(v[0] is True and x["checks"].get(k,[None])[0] is False
                                          for k,v in a["checks"].items())
+            if m == "E":
+                # Replanning changes the stay boundaries, so segment repair rates do not apply.
+                reason = r["route_search"]["status"]
+                counts[reason] += 1
+                days = r["request"]["days"]
+                counts[f"n_{days}d"] += 1
+                for group in "DE":
+                    counts[f"lodging_{group}_{days}d"] += r["methods"][group]["checks"]["lodging"][0]
+                continue
             for s in a["stays"]:
                 if s["issues"] and s["top"]:
                     counts["repairable"] += 1
@@ -246,10 +220,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--id", type=int, choices=range(1,181), metavar="1..180")
     parser.add_argument("--full", action="store_true")
+    parser.add_argument("--routes", action="store_true", help="Add offline multi-city route search (E)")
     parser.add_argument("--model", help="DeepSeek model ID for online repair")
     parser.add_argument("--generate", action="store_true", help="Generate a new initial plan for one ID")
     parser.add_argument("--out", type=Path, default=Path("out"))
     args = parser.parse_args()
+    if args.routes and args.model:
+        parser.error("--routes is an offline experiment. Omit --model.")
     if args.model and not os.getenv("DEEPSEEK_API_KEY"):
         parser.error("Set DEEPSEEK_API_KEY first")
     rows = list(samples(args.id))
@@ -263,12 +240,12 @@ def main():
             generation_error = type(exc).__name__
             i, q, _, refs = rows[0]
             rows = [(i, q, [], refs)]
-    check = evaluator(rows) if args.full else None
+    check = evaluator(rows, routes=args.routes) if args.full else None
     args.out.mkdir(parents=True, exist_ok=True)
     records = []
     with (args.out / "trace.jsonl").open("w", encoding="utf8") as f:
         for row in rows:
-            r = experiment(row, check, args.model)
+            r = experiment(row, check, args.model, routes=args.routes)
             r.update(generation_calls=int(args.generate), generation_error=generation_error)
             records.append(r)
             print(json.dumps(r, ensure_ascii=False), file=f, flush=True)

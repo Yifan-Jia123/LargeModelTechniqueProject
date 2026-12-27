@@ -1,0 +1,65 @@
+{
+  "A": {
+    "n": 180,
+    "lodging": 14,
+    "final": 0,
+    "calls": 0,
+    "errors": 0,
+    "regressions": 0,
+    "repairable": 100,
+    "fixed": 0
+  },
+  "B": {
+    "n": 180,
+    "lodging": 24,
+    "final": 0,
+    "calls": 0,
+    "errors": 0,
+    "regressions": 19,
+    "repairable": 100,
+    "fixed": 22
+  },
+  "C": {
+    "n": 180,
+    "lodging": 56,
+    "final": 0,
+    "calls": 0,
+    "errors": 0,
+    "regressions": 6,
+    "repairable": 100,
+    "fixed": 100
+  },
+  "D": {
+    "n": 180,
+    "lodging": 56,
+    "final": 2,
+    "calls": 0,
+    "errors": 0,
+    "regressions": 7,
+    "repairable": 100,
+    "fixed": 100
+  },
+  "E": {
+    "n": 180,
+    "lodging": 87,
+    "final": 33,
+    "calls": 0,
+    "errors": 0,
+    "regressions": 6,
+    "single_city": 56,
+    "n_3d": 60,
+    "lodging_D_3d": 50,
+    "lodging_E_3d": 50,
+    "replanned": 31,
+    "n_5d": 60,
+    "lodging_D_5d": 4,
+    "lodging_E_5d": 21,
+    "no_transport": 43,
+    "already_passed": 6,
+    "n_7d": 60,
+    "lodging_D_7d": 2,
+    "lodging_E_7d": 16,
+    "invalid_days": 21,
+    "no_lodging": 23
+  }
+}
