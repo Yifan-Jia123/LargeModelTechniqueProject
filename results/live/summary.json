@@ -1,0 +1,46 @@
+{
+  "methods": {
+    "A": {
+      "n": 27,
+      "lodging": 3,
+      "final": 0,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 2,
+      "fixed": 0
+    },
+    "B": {
+      "n": 27,
+      "lodging": 3,
+      "final": 0,
+      "calls": 2,
+      "errors": 2,
+      "regressions": 0,
+      "repairable": 2,
+      "fixed": 0
+    },
+    "C": {
+      "n": 27,
+      "lodging": 3,
+      "final": 0,
+      "calls": 2,
+      "errors": 2,
+      "regressions": 0,
+      "repairable": 2,
+      "fixed": 0
+    },
+    "D": {
+      "n": 27,
+      "lodging": 3,
+      "final": 0,
+      "calls": 2,
+      "errors": 2,
+      "regressions": 0,
+      "repairable": 2,
+      "fixed": 0
+    }
+  },
+  "generation_errors": 22,
+  "recorded_calls": 31
+}

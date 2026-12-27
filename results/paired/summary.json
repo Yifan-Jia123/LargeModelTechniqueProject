@@ -1,0 +1,42 @@
+{
+  "A": {
+    "n": 5,
+    "lodging": 3,
+    "final": 0,
+    "calls": 0,
+    "errors": 0,
+    "regressions": 0,
+    "repairable": 2,
+    "fixed": 0
+  },
+  "B": {
+    "n": 5,
+    "lodging": 3,
+    "final": 0,
+    "calls": 0,
+    "errors": 0,
+    "regressions": 1,
+    "repairable": 2,
+    "fixed": 0
+  },
+  "C": {
+    "n": 5,
+    "lodging": 3,
+    "final": 0,
+    "calls": 0,
+    "errors": 0,
+    "regressions": 1,
+    "repairable": 2,
+    "fixed": 2
+  },
+  "D": {
+    "n": 5,
+    "lodging": 3,
+    "final": 0,
+    "calls": 0,
+    "errors": 0,
+    "regressions": 1,
+    "repairable": 2,
+    "fixed": 2
+  }
+}
