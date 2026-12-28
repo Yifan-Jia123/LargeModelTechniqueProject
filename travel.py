@@ -54,7 +54,7 @@ def generate(row, model):
     return i, q, plan, refs
 
 
-def repair(q, plan, stays, method, model=None):
+def repair(q, plan, stays, method, model=None, ranker=None):
     revised = [d.copy() for d in plan]
     tasks = []
     for s in stays:
@@ -65,7 +65,10 @@ def repair(q, plan, stays, method, model=None):
     if not tasks:
         return revised, 0, None
     try:
-        picks = choose(model, q, plan, tasks) if model else [0] * len(tasks)
+        if method == "F":
+            picks = ranker(q, tasks)
+        else:
+            picks = choose(model, q, plan, tasks) if model else [0] * len(tasks)
         if not isinstance(picks, list) or len(picks) != len(tasks):
             raise ValueError("wrong number of choices")
         for t, idx in zip(tasks, picks):
@@ -76,6 +79,8 @@ def repair(q, plan, stays, method, model=None):
                     d["accommodation"] = label(t["options"][idx])
         return revised, int(bool(model)), None
     except Exception as exc:
+        if method == "F":
+            raise  # a broken checkpoint must not silently count as a failed repair
         return plan, int(bool(model)), type(exc).__name__
 
 
@@ -154,11 +159,11 @@ def samples(number):
         yield i, q, plan, refs
 
 
-def experiment(row, check=None, model=None, previous=None, routes=False):
+def experiment(row, check=None, model=None, previous=None, routes=False, ranker=None):
     i, q, plan, refs = row
     stays = inspect_plan(q, plan, refs)
     record = dict(id=i, request=q, model=model, methods={})
-    for method in ("ABCDE" if routes else "ABCD"):
+    for method in "ABCD" + ("E" if routes else "") + ("F" if ranker else ""):
         if method in ("B","C") and previous and not previous[method]["checks"]["lodging"][1]:
             revised, calls, error = previous[method]["plan"], previous[method]["calls"], None
         elif method == "D":
@@ -170,7 +175,7 @@ def experiment(row, check=None, model=None, previous=None, routes=False):
                 continue
             calls, error = 0, None
         else:
-            revised, calls, error = repair(q, plan, stays, method, model)
+            revised, calls, error = repair(q, plan, stays, method, model, ranker)
         status = inspect_plan(q, revised, refs)
         ok = bool(status) and not any(s["issues"] for s in status) and not error
         checks = check(q, revised) if check and status else {}
@@ -185,7 +190,7 @@ def experiment(row, check=None, model=None, previous=None, routes=False):
 
 def summarize(records):
     totals = {}
-    for m in ("ABCDE" if records and "E" in records[0]["methods"] else "ABCD"):
+    for m in (records[0]["methods"] if records else "ABCD"):
         counts = Counter()
         for r in records:
             a, x = r["methods"]["A"], r["methods"][m]
@@ -221,10 +226,18 @@ def main():
     parser.add_argument("--id", type=int, choices=range(1,181), metavar="1..180")
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--routes", action="store_true", help="Add offline multi-city route search (E)")
+    parser.add_argument("--memory", type=Path, help="Add learned lodging repair (F) with a LoRA checkpoint")
+    parser.add_argument("--base-model", type=Path, default=Path("out/qwen"), help="Local Qwen2.5-0.5B-Instruct")
     parser.add_argument("--model", help="DeepSeek model ID for online repair")
     parser.add_argument("--generate", action="store_true", help="Generate a new initial plan for one ID")
     parser.add_argument("--out", type=Path, default=Path("out"))
     args = parser.parse_args()
+    ranker = None
+    if args.memory:
+        if args.model:
+            parser.error("--memory is an offline experiment. Omit --model.")
+        from memory_lora import Ranker
+        ranker = Ranker(args.base_model).chooser(args.memory)
     if args.routes and args.model:
         parser.error("--routes is an offline experiment. Omit --model.")
     if args.model and not os.getenv("DEEPSEEK_API_KEY"):
@@ -245,7 +258,9 @@ def main():
     records = []
     with (args.out / "trace.jsonl").open("w", encoding="utf8") as f:
         for row in rows:
-            r = experiment(row, check, args.model, routes=args.routes)
+            r = experiment(row, check, args.model, routes=args.routes, ranker=ranker)
+            if ranker:
+                r["memory"] = args.memory.name
             r.update(generation_calls=int(args.generate), generation_error=generation_error)
             records.append(r)
             print(json.dumps(r, ensure_ascii=False), file=f, flush=True)

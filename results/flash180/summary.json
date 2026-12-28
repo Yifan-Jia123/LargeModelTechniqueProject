@@ -1,0 +1,101 @@
+{
+  "model": "deepseek-v4-flash",
+  "n": 180,
+  "failed": [],
+  "methods": {
+    "A": {
+      "n": 180,
+      "lodging": 130,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 20,
+      "fixed": 0
+    },
+    "B": {
+      "n": 180,
+      "lodging": 131,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 20,
+      "fixed": 1,
+      "compliant_top1": 1,
+      "cheapest_compliant": 1
+    },
+    "C": {
+      "n": 180,
+      "lodging": 137,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 20,
+      "fixed": 20,
+      "compliant_top1": 20,
+      "cheapest_compliant": 20
+    },
+    "D": {
+      "n": 180,
+      "lodging": 137,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 20,
+      "fixed": 20
+    },
+    "base": {
+      "n": 180,
+      "lodging": 131,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 20,
+      "fixed": 6,
+      "compliant_top1": 6,
+      "cheapest_compliant": 3
+    },
+    "original": {
+      "n": 180,
+      "lodging": 133,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 20,
+      "fixed": 15,
+      "compliant_top1": 15,
+      "cheapest_compliant": 10,
+      "gained": [],
+      "lost": []
+    },
+    "merged": {
+      "n": 180,
+      "lodging": 134,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 20,
+      "fixed": 16,
+      "compliant_top1": 16,
+      "cheapest_compliant": 12,
+      "gained": [
+        155
+      ],
+      "lost": []
+    },
+    "weighted": {
+      "n": 180,
+      "lodging": 134,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 20,
+      "fixed": 17,
+      "compliant_top1": 17,
+      "cheapest_compliant": 13,
+      "gained": [
+        155
+      ],
+      "lost": []
+    }
+  }
+}

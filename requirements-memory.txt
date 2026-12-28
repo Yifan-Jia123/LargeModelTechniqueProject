@@ -1,0 +1,5 @@
+# Optional local training and inference on Apple silicon, Python 3.12
+mlx==0.33.0
+mlx-lm==0.32.2
+transformers==5.27.1
+tokenizers==0.23.3

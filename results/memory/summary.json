@@ -1,0 +1,632 @@
+{
+  "training": {
+    "train_requests": 45,
+    "original": 91,
+    "conflicts": 25,
+    "corrections": 62,
+    "rejected": 66,
+    "seed": 42,
+    "steps": 200,
+    "learning_rate": 0.003,
+    "rank": 8,
+    "scale": 8.0,
+    "loss_every_10_steps": {
+      "original": [
+        2.412517786026001,
+        2.248744010925293,
+        2.1246349811553955,
+        2.0230515003204346,
+        1.954107642173767,
+        1.8798454999923706,
+        1.8068150281906128,
+        1.7358583211898804,
+        1.6676421165466309,
+        1.6036665439605713,
+        1.5497658252716064,
+        1.4996237754821777,
+        1.4554529190063477,
+        1.4143959283828735,
+        1.3780275583267212,
+        1.3464850187301636,
+        1.3179007768630981,
+        1.2894459962844849,
+        1.2618262767791748,
+        1.2315725088119507,
+        1.201341986656189
+      ],
+      "merged": [
+        2.4382567405700684,
+        2.2202978134155273,
+        1.9870984554290771,
+        1.816833734512329,
+        1.6789275407791138,
+        1.5613840818405151,
+        1.4704779386520386,
+        1.4038548469543457,
+        1.3444339036941528,
+        1.300430178642273,
+        1.2641007900238037,
+        1.2339086532592773,
+        1.2053805589675903,
+        1.1774686574935913,
+        1.1498689651489258,
+        1.1246057748794556,
+        1.0980772972106934,
+        1.0667413473129272,
+        1.039202094078064,
+        1.002401351928711,
+        0.9699066877365112
+      ],
+      "clean": [
+        2.37829852104187,
+        2.087054967880249,
+        1.8850512504577637,
+        1.7546554803848267,
+        1.6269359588623047,
+        1.5044589042663574,
+        1.3874684572219849,
+        1.2900359630584717,
+        1.2160459756851196,
+        1.1559442281723022,
+        1.1062158346176147,
+        1.0581068992614746,
+        1.0230071544647217,
+        0.9836183190345764,
+        0.9445981979370117,
+        0.899125874042511,
+        0.8496958017349243,
+        0.7856298089027405,
+        0.702375054359436,
+        0.5879157781600952,
+        0.4421005845069885
+      ],
+      "clean_merged": [
+        2.4256396293640137,
+        2.2447104454040527,
+        2.0458216667175293,
+        1.877527117729187,
+        1.7010210752487183,
+        1.5272060632705688,
+        1.3691060543060303,
+        1.2520661354064941,
+        1.1706246137619019,
+        1.1039345264434814,
+        1.052799940109253,
+        1.0073858499526978,
+        0.9725004434585571,
+        0.9390377998352051,
+        0.9051452875137329,
+        0.8739197254180908,
+        0.8391261100769043,
+        0.8030693531036377,
+        0.7676360607147217,
+        0.725078821182251,
+        0.6822556853294373
+      ],
+      "weighted": [
+        2.4551684856414795,
+        2.2431628704071045,
+        1.9517260789871216,
+        1.7227985858917236,
+        1.5374244451522827,
+        1.3848344087600708,
+        1.2848526239395142,
+        1.205479621887207,
+        1.1469870805740356,
+        1.099422574043274,
+        1.0620472431182861,
+        1.0261527299880981,
+        0.9947821497917175,
+        0.9626913070678711,
+        0.931202232837677,
+        0.898793637752533,
+        0.8684191107749939,
+        0.8352657556533813,
+        0.8060564994812012,
+        0.7719898223876953,
+        0.7398048043251038
+      ],
+      "clean_weighted": [
+        2.450437545776367,
+        2.4571585655212402,
+        2.4063756465911865,
+        2.3266918659210205,
+        2.226912260055542,
+        2.0992987155914307,
+        1.9423820972442627,
+        1.7625895738601685,
+        1.5778223276138306,
+        1.4080253839492798,
+        1.262444019317627,
+        1.1587461233139038,
+        1.0757451057434082,
+        1.0037440061569214,
+        0.9494312405586243,
+        0.902013897895813,
+        0.8591777682304382,
+        0.8183901309967041,
+        0.7813446521759033,
+        0.7450934648513794,
+        0.70726078748703
+      ]
+    },
+    "cv": {
+      "original": {
+        "100": {
+          "available": 74,
+          "compliant": 63,
+          "cheapest": 36
+        },
+        "200": {
+          "available": 74,
+          "compliant": 62,
+          "cheapest": 35
+        }
+      },
+      "merged": {
+        "100": {
+          "available": 74,
+          "compliant": 69,
+          "cheapest": 48
+        },
+        "200": {
+          "available": 74,
+          "compliant": 67,
+          "cheapest": 48
+        }
+      },
+      "clean": {
+        "100": {
+          "available": 74,
+          "compliant": 69,
+          "cheapest": 39
+        },
+        "200": {
+          "available": 74,
+          "compliant": 69,
+          "cheapest": 40
+        }
+      },
+      "clean_merged": {
+        "100": {
+          "available": 74,
+          "compliant": 69,
+          "cheapest": 46
+        },
+        "200": {
+          "available": 74,
+          "compliant": 69,
+          "cheapest": 44
+        }
+      },
+      "weighted": {
+        "100": {
+          "available": 74,
+          "compliant": 68,
+          "cheapest": 46
+        },
+        "200": {
+          "available": 74,
+          "compliant": 69,
+          "cheapest": 54
+        }
+      },
+      "clean_weighted": {
+        "100": {
+          "available": 74,
+          "compliant": 68,
+          "cheapest": 44
+        },
+        "200": {
+          "available": 74,
+          "compliant": 68,
+          "cheapest": 50
+        }
+      }
+    }
+  },
+  "validation": {
+    "A": {
+      "n": 180,
+      "lodging": 14,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 0
+    },
+    "B": {
+      "n": 180,
+      "lodging": 24,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 22,
+      "compliant_top1": 20,
+      "cheapest_compliant": 20
+    },
+    "C": {
+      "n": 180,
+      "lodging": 56,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 100,
+      "compliant_top1": 100,
+      "cheapest_compliant": 100
+    },
+    "D": {
+      "n": 180,
+      "lodging": 56,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 100
+    },
+    "base": {
+      "n": 180,
+      "lodging": 33,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 48,
+      "compliant_top1": 48,
+      "cheapest_compliant": 23
+    },
+    "original": {
+      "n": 180,
+      "lodging": 48,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 80,
+      "compliant_top1": 80,
+      "cheapest_compliant": 45,
+      "gained": [],
+      "lost": []
+    },
+    "merged": {
+      "n": 180,
+      "lodging": 49,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 85,
+      "compliant_top1": 85,
+      "cheapest_compliant": 66,
+      "gained": [
+        121
+      ],
+      "lost": []
+    },
+    "clean": {
+      "n": 180,
+      "lodging": 50,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 87,
+      "compliant_top1": 87,
+      "cheapest_compliant": 53,
+      "gained": [
+        69,
+        83,
+        121
+      ],
+      "lost": [
+        134
+      ]
+    },
+    "clean_merged": {
+      "n": 180,
+      "lodging": 50,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 83,
+      "compliant_top1": 83,
+      "cheapest_compliant": 52,
+      "gained": [
+        69,
+        83,
+        121
+      ],
+      "lost": [
+        119
+      ]
+    },
+    "weighted": {
+      "n": 180,
+      "lodging": 51,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 88,
+      "compliant_top1": 88,
+      "cheapest_compliant": 72,
+      "gained": [
+        69,
+        83,
+        121
+      ],
+      "lost": []
+    },
+    "clean_weighted": {
+      "n": 180,
+      "lodging": 49,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 81,
+      "compliant_top1": 81,
+      "cheapest_compliant": 55,
+      "gained": [
+        69,
+        83,
+        121
+      ],
+      "lost": [
+        124,
+        138
+      ]
+    },
+    "original_7": {
+      "n": 180,
+      "lodging": 44,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 76,
+      "compliant_top1": 76,
+      "cheapest_compliant": 47
+    },
+    "merged_7": {
+      "n": 180,
+      "lodging": 49,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 82,
+      "compliant_top1": 82,
+      "cheapest_compliant": 60
+    },
+    "weighted_7": {
+      "n": 180,
+      "lodging": 50,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 86,
+      "compliant_top1": 86,
+      "cheapest_compliant": 69
+    },
+    "original_13": {
+      "n": 180,
+      "lodging": 48,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 80,
+      "compliant_top1": 80,
+      "cheapest_compliant": 44
+    },
+    "merged_13": {
+      "n": 180,
+      "lodging": 48,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 84,
+      "compliant_top1": 84,
+      "cheapest_compliant": 61
+    },
+    "weighted_13": {
+      "n": 180,
+      "lodging": 50,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 86,
+      "compliant_top1": 86,
+      "cheapest_compliant": 67
+    },
+    "original_21": {
+      "n": 180,
+      "lodging": 48,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 80,
+      "compliant_top1": 80,
+      "cheapest_compliant": 47
+    },
+    "merged_21": {
+      "n": 180,
+      "lodging": 50,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 85,
+      "compliant_top1": 85,
+      "cheapest_compliant": 64
+    },
+    "weighted_21": {
+      "n": 180,
+      "lodging": 51,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 87,
+      "compliant_top1": 87,
+      "cheapest_compliant": 70
+    },
+    "original_2026": {
+      "n": 180,
+      "lodging": 42,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 72,
+      "compliant_top1": 72,
+      "cheapest_compliant": 45
+    },
+    "merged_2026": {
+      "n": 180,
+      "lodging": 50,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 83,
+      "compliant_top1": 83,
+      "cheapest_compliant": 57
+    },
+    "weighted_2026": {
+      "n": 180,
+      "lodging": 49,
+      "calls": 0,
+      "errors": 0,
+      "regressions": 0,
+      "repairable": 100,
+      "fixed": 81,
+      "compliant_top1": 81,
+      "cheapest_compliant": 56
+    }
+  },
+  "across_seeds": {
+    "seeds": [
+      42,
+      7,
+      13,
+      21,
+      2026
+    ],
+    "results": {
+      "original": {
+        "compliant_top1": {
+          "mean": 77.6,
+          "sample_sd": 3.5777087639996634,
+          "values": [
+            80,
+            76,
+            80,
+            80,
+            72
+          ]
+        },
+        "cheapest_compliant": {
+          "mean": 45.6,
+          "sample_sd": 1.3416407864998738,
+          "values": [
+            45,
+            47,
+            44,
+            47,
+            45
+          ]
+        },
+        "lodging": {
+          "mean": 46,
+          "sample_sd": 2.8284271247461903,
+          "values": [
+            48,
+            44,
+            48,
+            48,
+            42
+          ]
+        }
+      },
+      "merged": {
+        "compliant_top1": {
+          "mean": 83.8,
+          "sample_sd": 1.3038404810405297,
+          "values": [
+            85,
+            82,
+            84,
+            85,
+            83
+          ]
+        },
+        "cheapest_compliant": {
+          "mean": 61.6,
+          "sample_sd": 3.507135583350036,
+          "values": [
+            66,
+            60,
+            61,
+            64,
+            57
+          ]
+        },
+        "lodging": {
+          "mean": 49.2,
+          "sample_sd": 0.8366600265340756,
+          "values": [
+            49,
+            49,
+            48,
+            50,
+            50
+          ]
+        }
+      },
+      "weighted": {
+        "compliant_top1": {
+          "mean": 85.6,
+          "sample_sd": 2.701851217221259,
+          "values": [
+            88,
+            86,
+            86,
+            87,
+            81
+          ]
+        },
+        "cheapest_compliant": {
+          "mean": 66.8,
+          "sample_sd": 6.300793600809346,
+          "values": [
+            72,
+            69,
+            67,
+            70,
+            56
+          ]
+        },
+        "lodging": {
+          "mean": 50.2,
+          "sample_sd": 0.8366600265340756,
+          "values": [
+            51,
+            50,
+            50,
+            51,
+            49
+          ]
+        }
+      }
+    }
+  }
+}

@@ -6,7 +6,8 @@ import sys
 
 from travel import summarize
 
-NAMES = {"A":"原始行程", "B":"同城最低价", "C":"约束检索", "D":"检索与返程", "E":"多城市路线搜索"}
+NAMES = {"A":"原始行程", "B":"同城最低价", "C":"约束检索", "D":"检索与返程", "E":"多城市路线搜索",
+         "F":"Qwen 住宿排序"}
 STATUS = dict(replanned="已重排", single_city="单城市，沿用 D", invalid_days="天数不符，沿用 D",
               already_passed="住宿已合规，沿用 D", no_lodging="无合规住宿组合，沿用 D",
               no_transport="未找到符合条件的往返交通，沿用 D", no_schedule="活动安排不完整，沿用 D",
@@ -58,7 +59,7 @@ def render(record):
     names = dict(NAMES, B="全库反馈修复") if record["model"] else NAMES
     methods = record["methods"]
     n = record["id"]
-    last = "E" if "E" in methods else "D"
+    last = "E" if "E" in methods else ("F" if "F" in methods else "D")
     state = {True:"整单通过",False:"整单未通过",None:"未做整单评估"}[methods[last]["final"]]
     reason = record.get("route_search", {}).get("status","")
     badge = STATUS[reason]+" · " if reason else ""
@@ -109,6 +110,10 @@ def build(path):
         parts.append(f'<section>{m} · {names[m]}<strong>{t["lodging"]/t["n"]:.2%}</strong>'
                      f'住宿通过 {t["lodging"]} 条<br>整单通过 {t.get("final","未评估")}</section>')
     parts.append('</div>')
+    if "F" in stats:
+        checkpoint = escape(rows[0].get("memory", ""))
+        parts.append(f'<section>F 组使用 {checkpoint} 对 A 组违规区间的同城全量房源排序。'
+                     '下方合规候选价仅供对照，F 组未使用候选过滤或返程、路线重排。</section>')
     if "E" in stats:
         e = stats["E"]
         parts.append(f'<section><h3>按行程天数比较住宿通过数</h3><div class="scroll"><table><tr><th>天数</th><th>D 组</th><th>E 组</th><th>新增通过</th></tr>')
